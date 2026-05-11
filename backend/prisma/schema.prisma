@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Checkout {
+  id        String         @id @default(uuid())
+  subtotal  Decimal        @db.Decimal(10, 2)
+  taxes     Decimal        @db.Decimal(10, 2)
+  discount  Decimal        @db.Decimal(10, 2)
+  total     Decimal        @db.Decimal(10, 2)
+  createdAt DateTime       @default(now()) @map("created_at")
+  items     CheckoutItem[]
+
+  @@map("checkouts")
+}
+
+model CheckoutItem {
+  id         String   @id @default(uuid())
+  checkoutId String   @map("checkout_id")
+  name       String
+  unitPrice  Decimal  @map("unit_price") @db.Decimal(10, 2)
+  quantity   Int
+  lineTotal  Decimal  @map("line_total") @db.Decimal(10, 2)
+  checkout   Checkout @relation(fields: [checkoutId], references: [id], onDelete: Cascade)
+
+  @@map("checkout_items")
+}
